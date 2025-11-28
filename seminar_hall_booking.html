@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seminar Hall Booking</title>
+  <meta name="description" content="Simple Seminar Hall Booking Website (single-file demo).">
+  <style>
+    :root{--accent:#2b6cb0;--muted:#6b7280;--bg:#f7fafc}
+    *{box-sizing:border-box}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; background:var(--bg); color:#111}
+    header{background:white;box-shadow:0 2px 6px rgba(2,6,23,0.06);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{height:44px;width:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#9155c9);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav a{margin-left:14px;text-decoration:none;color:var(--muted);font-weight:600}
+    .container{max-width:1100px;margin:28px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:22px}
+    .card{background:white;border-radius:12px;padding:18px;box-shadow:0 4px 18px rgba(2,6,23,0.06)}
+    h1{margin:0 0 8px;font-size:22px}
+    p.lead{margin:0;color:var(--muted)}
+
+    /* Booking form */
+    form .row{display:flex;gap:10px;margin-top:12px}
+    label{font-size:13px;color:#374151}
+    input[type=text], input[type=email], input[type=tel], input[type=date], input[type=time], select, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;font-size:14px}
+    textarea{min-height:92px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:white;border:none;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(43,108,176,0.15)}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* bookings list */
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:13px}
+    th{font-weight:700;color:#374151}
+
+    footer{max-width:1100px;margin:24px auto;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:960px){.grid{grid-template-columns:1fr}.logo{height:38px;width:38px}}
+
+    /* small badges */
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#4338ca;font-weight:700;font-size:12px}
+    .danger{background:#fff1f2;color:#be123c}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">SH</div>
+      <div>
+        <div style="font-weight:800;">Seminar Hall Booking</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Reserve halls quickly • check availability • manage bookings</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#book">Book</a>
+      <a href="#list">My Bookings</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <div>
+        <div class="card">
+          <h1>Reserve a Seminar Hall</h1>
+          <p class="lead">Fill the form to book a hall. The demo stores bookings locally in your browser and prevents time conflicts for the same hall.</p>
+
+          <form id="bookingForm" onsubmit="return handleSubmit(event)">
+            <div class="row">
+              <div style="flex:1">
+                <label for="name">Name</label>
+                <input id="name" required type="text" placeholder="Your full name">
+              </div>
+              <div style="width:170px">
+                <label for="phone">Phone</label>
+                <input id="phone" required type="tel" placeholder="+91 98765...">
+              </div>
+            </div>
+
+            <div class="row">
+              <div style="flex:1">
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="you@example.com">
+              </div>
+              <div style="width:150px">
+                <label for="attendees">Attendees</label>
+                <input id="attendees" type="text" placeholder="No." pattern="\\d*">
+              </div>
+            </div>
+
+            <div class="row">
+              <div style="flex:1">
+                <label for="hall">Select Hall</label>
+                <select id="hall">
+                  <option value="Main Hall">Main Hall — capacity 200</option>
+                  <option value="Conference Room A">Conference Room A — capacity 60</option>
+                  <option value="Seminar Room B">Seminar Room B — capacity 40</option>
+                </select>
+              </div>
+              <div style="width:160px">
+                <label for="date">Date</label>
+                <input id="date" required type="date">
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:8px">
+              <div style="flex:1">
+                <label for="start">Start Time</label>
+                <input id="start" required type="time">
+              </div>
+              <div style="width:160px">
+                <label for="end">End Time</label>
+                <input id="end" required type="time">
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <label for="purpose">Purpose / Notes</label>
+              <textarea id="purpose" placeholder="E.g., guest lecture, workshop"></textarea>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+              <button class="btn" type="submit">Request Booking</button>
+              <button type="button" class="btn ghost" onclick="clearForm()">Reset</button>
+              <div id="formMsg" class="muted" style="margin-left:6px"></div>
+            </div>
+
+            <p class="muted" style="margin-top:12px">Note: This is a client-side demo. In production, bookings would be saved on a server and secured.</p>
+          </form>
+
+        </div>
+
+        <div id="about" class="card" style="margin-top:16px">
+          <h2 style="font-size:16px;margin:0 0 8px">How it works</h2>
+          <ul style="margin:0 0 0 18px;color:var(--muted)">
+            <li>Choose a hall, date and time.</li>
+            <li>System checks conflicts for the same hall on that date and blocks overlaps.</li>
+            <li>Bookings are stored in browser localStorage for this demo.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <aside>
+        <div id="list" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:800">Your Bookings</div>
+              <div class="muted" style="margin-top:4px">Click a row to view or cancel.</div>
+            </div>
+            <div>
+              <button class="btn ghost" onclick="exportBookings()">Export</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <input id="search" type="text" placeholder="Search by name, hall or date" oninput="renderBookings()" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef">
+          </div>
+
+          <div id="bookingsTable" style="overflow:auto;margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;text-align:center">
+          <div style="font-weight:800">Quick Info</div>
+          <div class="muted" style="margin-top:8px">Main Hall (200)| Conf A (60) | Sem B (40)</div>
+          <div style="margin-top:10px"><span class="badge">No payments</span> <span style="margin-left:8px" class="badge">Local demo</span></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>Built as a single-file demo • Seminar Hall Booking • Local demo - not production</footer>
+
+  <script>
+    // Simple booking manager using localStorage
+    const STORAGE_KEY = 'seminar_hall_bookings_v1';
+
+    function loadBookings(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch(e){return []}
+    }
+    function saveBookings(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)) }
+
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8) }
+
+    function timeToMinutes(t){ // "HH:MM" -> minutes
+      if(!t) return 0; const [h,m]=t.split(':').map(Number); return h*60 + m;
+    }
+
+    function overlaps(aStart,aEnd,bStart,bEnd){ return aStart < bEnd && bStart < aEnd }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const hall = document.getElementById('hall').value;
+      const date = document.getElementById('date').value;
+      const start = document.getElementById('start').value;
+      const end = document.getElementById('end').value;
+      const purpose = document.getElementById('purpose').value.trim();
+
+      const msgEl = document.getElementById('formMsg'); msgEl.textContent='';
+      if(!date || !start || !end){ msgEl.textContent='Please select date and time.'; return }
+      const sMin = timeToMinutes(start), eMin = timeToMinutes(end);
+      if(eMin <= sMin){ msgEl.textContent='End time must be after start time.'; return }
+
+      const bookings = loadBookings();
+      // check conflict for same hall and same date
+      const conflict = bookings.find(b=> b.hall===hall && b.date===date && overlaps(sMin,eMin, timeToMinutes(b.start), timeToMinutes(b.end)));
+      if(conflict){ msgEl.textContent = 'Conflict: Hall already booked on that slot by ' + conflict.name; return }
+
+      const newBooking = { id: uid(), name, phone, email, hall, date, start, end, purpose, createdAt: new Date().toISOString() };
+      bookings.push(newBooking); saveBookings(bookings);
+      renderBookings();
+      document.getElementById('bookingForm').reset();
+      msgEl.textContent = 'Booking saved — check Your Bookings.';
+      setTimeout(()=> msgEl.textContent='', 4500);
+    }
+
+    function renderBookings(){
+      const list = loadBookings();
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const filtered = list.filter(b=>{
+        if(!q) return true;
+        return (b.name||'').toLowerCase().includes(q) || (b.hall||'').toLowerCase().includes(q) || (b.date||'').includes(q);
+      }).sort((a,b)=> a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+
+      const container = document.getElementById('bookingsTable');
+      if(filtered.length===0){ container.innerHTML = '<div class="muted" style="padding:12px">No bookings yet.</div>'; return }
+
+      let html = '<table><thead><tr><th>Date</th><th>Time</th><th>Hall</th><th>Name</th><th></th></tr></thead><tbody>';
+      for(const b of filtered){
+        html += `<tr onclick="viewBooking('${b.id}')" style="cursor:pointer"><td>${b.date}</td><td>${b.start} - ${b.end}</td><td>${b.hall}</td><td>${escapeHtml(b.name)}</td><td style=\"text-align:right\"><button onclick=\"event.stopPropagation();cancelBooking('${b.id}')\" class=\"btn ghost\">Cancel</button></td></tr>`;
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function viewBooking(id){
+      const b = loadBookings().find(x=>x.id===id); if(!b) return alert('Booking not found');
+      const details = `Name: ${b.name}\nPhone: ${b.phone}\nEmail: ${b.email}\nHall: ${b.hall}\nDate: ${b.date}\nTime: ${b.start} - ${b.end}\nNotes: ${b.purpose||'-'}`;
+      if(confirm(details + '\n\nPress OK to cancel this booking.')){ cancelBooking(id) }
+    }
+
+    function cancelBooking(id){
+      if(!confirm('Are you sure you want to cancel this booking?')) return;
+      const list = loadBookings();
+      const idx = list.findIndex(b=>b.id===id); if(idx===-1) return alert('Not found');
+      list.splice(idx,1); saveBookings(list); renderBookings();
+      alert('Booking cancelled');
+    }
+
+    function exportBookings(){
+      const data = JSON.stringify(loadBookings(), null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'bookings.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function clearForm(){ document.getElementById('bookingForm').reset(); document.getElementById('formMsg').textContent=''; }
+
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c] }) }
+
+    // initialize demo
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // set default date to today
+      const d = new Date(); const iso = d.toISOString().slice(0,10); document.getElementById('date').value = iso;
+      renderBookings();
+    });
+
+  </script>
+</body>
+</html>
